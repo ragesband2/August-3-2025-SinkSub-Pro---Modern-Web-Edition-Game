@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SinkSub Pro - Modern Web Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #1E90FF 50%, #00008B 100%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sky {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, #87CEEB 0%, #1E90FF 100%);
+            z-index: 1;
+        }
+
+        .clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.8;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+        }
+
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 20%;
+            animation: drift 20s infinite;
+        }
+
+        .cloud1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+
+        .cloud1::after {
+            width: 60px;
+            height: 40px;
+            top: -15px;
+            right: 10px;
+        }
+
+        .cloud2 {
+            width: 80px;
+            height: 30px;
+            top: 40%;
+            animation: drift 25s infinite;
+        }
+
+        .cloud2::before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 15px;
+        }
+
+        .cloud2::after {
+            width: 50px;
+            height: 30px;
+            top: -10px;
+            right: 15px;
+        }
+
+        @keyframes drift {
+            0% { left: -200px; }
+            100% { left: 100%; }
+        }
+
+        .ocean-surface {
+            position: absolute;
+            top: 30%;
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 5;
+        }
+
+        .wave {
+            position: absolute;
+            width: 200%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            top: -5px;
+            animation: wave 8s infinite linear;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ocean {
+            position: absolute;
+            top: 30%;
+            width: 100%;
+            height: 70%;
+            background: linear-gradient(to bottom, rgba(0, 105, 148, 0.7) 0%, rgba(0, 50, 100, 0.9) 100%);
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .ocean-layer-1 {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 33.33%;
+            background: linear-gradient(to bottom, rgba(0, 119, 190, 0.4) 0%, rgba(0, 89, 160, 0.6) 100%);
+            z-index: 3;
+        }
+
+        .ocean-layer-2 {
+            position: absolute;
+            top: 33.33%;
+            width: 100%;
+            height: 33.33%;
+            background: linear-gradient(to bottom, rgba(0, 89, 160, 0.6) 0%, rgba(0, 59, 130, 0.8) 100%);
+            z-index: 4;
+        }
+
+        .ocean-layer-3 {
+            position: absolute;
+            top: 66.66%;
+            width: 100%;
+            height: 33.34%;
+            background: linear-gradient(to bottom, rgba(0, 59, 130, 0.8) 0%, rgba(0, 29, 100, 1) 100%);
+            z-index: 5;
+        }
+
+        .patrol-boat {
+            position: absolute;
+            width: 120px;
+            height: 60px;
+            top: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: left 0.5s ease;
+            z-index: 10;
+        }
+
+        .boat-body {
+            width: 100px;
+            height: 30px;
+            background: #4A4A4A;
+            border-radius: 0 0 50px 50px;
+            position: relative;
+            top: 20px;
+        }
+
+        .boat-cabin {
+            width: 40px;
+            height: 25px;
+            background: #5A5A5A;
+            position: absolute;
+            top: -5px;
+            left: 30px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .boat-flag {
+            width: 30px;
+            height: 20px;
+            background: #FFD700;
+            position: absolute;
+            top: -25px;
+            left: 5px;
+            clip-path: polygon(0 0, 100% 0, 80% 50%, 100% 100%, 0 100%);
+        }
+
+        .submarine {
+            position: absolute;
+            width: 100px;
+            height: 40px;
+            background: #2C3E50;
+            border-radius: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            z-index: 6;
+        }
+
+        .submarine::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #34495E;
+            top: -10px;
+            left: 40px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .submarine::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #1A252F;
+            right: -10px;
+            top: 12px;
+            border-radius: 50%;
+            animation: spin 2s infinite linear;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sinkbomb {
+            position: absolute;
+            width: 15px;
+            height: 25px;
+            background: #333;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            display: none;
+            z-index: 7;
+        }
+
+        .floatbomb {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #FF0000;
+            border-radius: 50%;
+            display: none;
+            z-index: 7;
+        }
+
+        .explosion {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FF9E00 0%, #FF0000 50%, rgba(255, 0, 0, 0) 100%);
+            border-radius: 50%;
+            display: none;
+            animation: explode 0.5s forwards;
+            z-index: 8;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .level {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .lives {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 20px;
+        }
+
+        .ai-commentary {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            z-index: 100;
+        }
+
+        .game-over, .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            z-index: 200;
+        }
+
+        .game-over h2, .level-complete h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .game-over button, .level-complete button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .game-over button:hover, .level-complete button:hover {
+            background: #45a049;
+        }
+
+        .instructions {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            z-index: 100;
+        }
+
+        .depth-indicator {
+            position: absolute;
+            right: 20px;
+            top: 35%;
+            width: 20px;
+            height: 60%;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            z-index: 100;
+        }
+
+        .depth-marker {
+            position: absolute;
+            width: 30px;
+            height: 5px;
+            background: #FFD700;
+            left: -5px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="sky">
+            <div class="clouds">
+                <div class="cloud cloud1"></div>
+                <div class="cloud cloud2"></div>
+            </div>
+        </div>
+        
+        <div class="ocean-surface">
+            <div class="wave"></div>
+        </div>
+        
+        <div class="ocean">
+            <div class="ocean-layer-1"></div>
+            <div class="ocean-layer-2"></div>
+            <div class="ocean-layer-3"></div>
+        </div>
+        
+        <div class="depth-indicator">
+            <div class="depth-marker" id="depth-marker"></div>
+        </div>
+        
+        <div class="ui">
+            <div class="level">Level: <span id="level">1</span>/50</div>
+            <div class="lives">Lives: <span id="lives">3</span> ❤️</div>
+            <div class="score">Score: <span id="score">0</span></div>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <p>• Move boat with arrow keys</p>
+            <p>• Press SPACEBAR to drop sinkbombs</p>
+            <p>• Destroy all submarines to advance</p>
+            <p>• Avoid floatbombs from subs</p>
+            <p>• 50 levels of increasing difficulty</p>
+        </div>
+        
+        <div class="ai-commentary" id="ai-commentary">
+            Welcome to SinkSub Pro! Take control of your Swedish patrol boat and sink those submarines!
+        </div>
+        
+        <div class="patrol-boat" id="patrol-boat">
+            <div class="boat-flag"></div>
+            <div class="boat-cabin"></div>
+            <div class="boat-body"></div>
+        </div>
+        
+        <div class="sinkbomb" id="sinkbomb"></div>
+        
+        <div class="explosion" id="explosion"></div>
+        
+        <div class="game-over" id="game-over">
+            <h2>Game Over!</h2>
+            <p>Your patrol boat has been sunk!</p>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <button onclick="restartGame()">Try Again</button>
+        </div>
+        
+        <div class="level-complete" id="level-complete">
+            <h2>Level Complete!</h2>
+            <p>All submarines have been sunk!</p>
+            <button onclick="nextLevel()">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let level = 1;
+        let lives = 3;
+        let score = 0;
+        let boatPosition = 50; // percentage from left
+        let bombActive = false;
+        let bombPosition = { x: 0, y: 0 };
+        let submarines = [];
+        let floatbombs = [];
+        let gameActive = true;
+        let lastSubmarineShot = 0;
+        let submarineShootInterval = 3000; // milliseconds
+        
+        // DOM elements
+        const patrolBoat = document.getElementById('patrol-boat');
+        const sinkbomb = document.getElementById('sinkbomb');
+        const ocean = document.querySelector('.ocean');
+        const explosion = document.getElementById('explosion');
+        const levelDisplay = document.getElementById('level');
+        const livesDisplay = document.getElementById('lives');
+        const scoreDisplay = document.getElementById('score');
+        const gameOverScreen = document.getElementById('game-over');
+        const levelCompleteScreen = document.getElementById('level-complete');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const aiCommentary = document.getElementById('ai-commentary');
+        const depthMarker = document.getElementById('depth-marker');
+        
+        // Sound effects (using Web Audio API for simple sounds)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playBombSound() {
+            playSound(150, 0.3, 'sawtooth');
+        }
+        
+        function playExplosionSound() {
+            playSound(80, 0.5, 'square');
+        }
+        
+        function playFloatBombSound() {
+            playSound(300, 0.2, 'sine');
+        }
+        
+        function playHitSound() {
+            playSound(200, 0.8, 'sine');
+        }
+        
+        function playLevelCompleteSound() {
+            playSound(523.25, 0.2); // C5
+            setTimeout(() => playSound(659.25, 0.2), 200); // E5
+            setTimeout(() => playSound(783.99, 0.4), 400); // G5
+        }
+        
+        // AI Commentary
+        const aiComments = {
+            start: [
+                "Welcome to SinkSub Pro! Take control of your Swedish patrol boat and sink those submarines!",
+                "Your patrol boat is ready! Drop sinkbombs to destroy the enemy submarines.",
+                "The enemy submarines are lurking in the depths. Show them who's boss!"
+            ],
+            bombSub: [
+                "Direct hit! That submarine won't bother anyone anymore.",
+                "Excellent shot! One less submarine to worry about.",
+                "Target destroyed! Your accuracy is impressive.",
+                "Boom! Another submarine sent to the depths.",
+                "Great job! Keep up the good work."
+            ],
+            hitByFloatbomb: [
+                "You've been hit! Watch out for those floatbombs.",
+                "Ouch! That floatbomb found its mark.",
+                "Damage to the patrol boat! Avoid those floatbombs.",
+                "They got you! Stay alert for more floatbombs.",
+                "Hit! Your boat is damaged. Be more careful."
+            ],
+            levelComplete: [
+                "Level complete! All submarines have been sunk.",
+                "Mission accomplished! The seas are safe again.",
+                "Well done! You've cleared the area of enemy subs.",
+                "Excellent work! Your patrol boat is victorious.",
+                "Success! All enemy submarines destroyed."
+            ],
+            gameOver: [
+                "Game over! Your patrol boat has been sunk.",
+                "Mission failed! The enemy submarines have won this time.",
+                "Your boat is destroyed! Better luck next time.",
+                "The enemy has prevailed! Try again when you're ready.",
+                "Game over! The submarines have sunk your patrol boat."
+            ],
+            fewSubsLeft: [
+                "You're almost there! Just a few more submarines to sink.",
+                "The end is in sight! Keep going!",
+                "Almost done with this level! You're so close to victory.",
+                "Finish strong! Just a few more targets left.",
+                "You've got this! Almost clear of all those submarines."
+            ],
+            newLevel: [
+                "New level ahead! The submarines will be more aggressive now.",
+                "Level up! Expect more challenging submarine formations.",
+                "New mission! The enemy has sent stronger submarines.",
+                "Increasing difficulty! Stay alert for more enemies.",
+                "Next level! The submarines will be faster now."
+            ]
+        };
+        
+        function getRandomComment(category) {
+            const comments = aiComments[category];
+            return comments[Math.floor(Math.random() * comments.length)];
+        }
+        
+        function updateAICommentary(category) {
+            aiCommentary.textContent = getRandomComment(category);
+            
+            // Use Web Speech API for verbal AI commentary if available
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(aiCommentary.textContent);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Initialize game
+        function initGame() {
+            updateAICommentary('start');
+            createLevel();
+        }
+        
+        // Create level based on current level number
+        function createLevel() {
+            // Clear existing submarines and floatbombs
+            submarines = [];
+            floatbombs = [];
+            
+            // Remove existing elements
+            document.querySelectorAll('.submarine, .floatbomb').forEach(el => el.remove());
+            
+            // Calculate number of submarines based on level
+            const subCount = Math.min(2 + Math.floor(level / 3), 8);
+            
+            // Create submarines
+            for (let i = 0; i < subCount; i++) {
+                createSubmarine();
+            }
+            
+            // Adjust submarine shooting frequency based on level
+            submarineShootInterval = Math.max(1000, 3000 - (level * 50));
+        }
+        
+        // Create a submarine element
+        function createSubmarine() {
+            const submarine = document.createElement('div');
+            submarine.className = 'submarine';
+            submarine.textContent = 'SUB';
+            
+            // Random position in ocean
+            const oceanRect = ocean.getBoundingClientRect();
+            const left = Math.random() * (oceanRect.width - 100);
+            const top = Math.random() * (oceanRect.height - 100) + 50;
+            
+            submarine.style.left = `${left}px`;
+            submarine.style.top = `${top}px`;
+            
+            ocean.appendChild(submarine);
+            submarines.push({
+                element: submarine,
+                x: left,
+                y: top,
+                width: 100,
+                height: 40,
+                speed: 0.5 + Math.random() * 1.5 + (level * 0.1),
+                direction: Math.random() > 0.5 ? 1 : -1,
+                lastShot: 0
+            });
+        }
+        
+        // Move patrol boat
+        function moveBoat(direction) {
+            if (!gameActive || bombActive) return;
+            
+            if (direction === 'left' && boatPosition > 5) {
+                boatPosition -= 5;
+            } else if (direction === 'right' && boatPosition < 95) {
+                boatPosition += 5;
+            }
+            
+            patrolBoat.style.left = `${boatPosition}%`;
+        }
+        
+        // Drop sinkbomb
+        function dropSinkbomb() {
+            if (!gameActive || bombActive) return;
+            
+            bombActive = true;
+            playBombSound();
+            
+            const boatRect = patrolBoat.getBoundingClientRect();
+            const gameContainerRect = document.querySelector('.game-container').getBoundingClientRect();
+            
+            // Position bomb at boat
+            sinkbomb.style.left = `${boatRect.left - gameContainerRect.left + boatRect.width / 2 - 7.5}px`;
+            sinkbomb.style.top = `${boatRect.bottom - gameContainerRect.top}px`;
+            sinkbomb.style.display = 'block';
+            
+            // Animate bomb falling
+            let bombY = boatRect.bottom - gameContainerRect.top;
+            const bombInterval = setInterval(() => {
+                bombY += 10;
+                sinkbomb.style.top = `${bombY}px`;
+                
+                // Check if bomb hit anything
+                checkSinkbombHit(bombY);
+                
+                // Check if bomb reached bottom of ocean
+                if (bombY > gameContainerRect.height) {
+                    clearInterval(bombInterval);
+                    sinkbomb.style.display = 'none';
+                    bombActive = false;
+                }
+            }, 50);
+        }
+        
+        // Check if sinkbomb hit a submarine
+        function checkSinkbombHit(bombY) {
+            const bombRect = sinkbomb.getBoundingClientRect();
+            const gameContainerRect = document.querySelector('.game-container').getBoundingClientRect();
+            const bombX = bombRect.left - gameContainerRect.left + bombRect.width / 2;
+            
+            // Check submarines
+            for (let i = 0; i < submarines.length; i++) {
+                const sub = submarines[i];
+                if (bombX > sub.x && bombX < sub.x + sub.width &&
+                    bombY > sub.y && bombY < sub.y + sub.height) {
+                    // Hit a submarine
+                    hitSubmarine(i);
+                    return;
+                }
+            }
+        }
+        
+        // Handle hitting a submarine
+        function hitSubmarine(index) {
+            playExplosionSound();
+            
+            const sub = submarines[index];
+            
+            // Show explosion
+            explosion.style.left = `${sub.x - 10}px`;
+            explosion.style.top = `${sub.y - 10}px`;
+            explosion.style.display = 'block';
+            
+            setTimeout(() => {
+                explosion.style.display = 'none';
+            }, 500);
+            
+            // Remove submarine
+            sub.element.remove();
+            submarines.splice(index, 1);
+            
+            // Update score
+            score += 10;
+            scoreDisplay.textContent = score;
+            
+            // Hide bomb
+            sinkbomb.style.display = 'none';
+            bombActive = false;
+            
+            // AI commentary
+            updateAICommentary('bombSub');
+            
+            // Check if level is complete
+            if (submarines.length === 0) {
+                levelComplete();
+            } else if (submarines.length <= 2) {
+                updateAICommentary('fewSubsLeft');
+            }
+        }
+        
+        // Create a floatbomb from a submarine
+        function createFloatbomb(submarine) {
+            const floatbomb = document.createElement('div');
+            floatbomb.className = 'floatbomb';
+            
+            // Position at submarine
+            floatbomb.style.left = `${submarine.x + submarine.width / 2 - 7.5}px`;
+            floatbomb.style.top = `${submarine.y}px`;
+            floatbomb.style.display = 'block';
+            
+            ocean.appendChild(floatbomb);
+            floatbombs.push({
+                element: floatbomb,
+                x: submarine.x + submarine.width / 2 - 7.5,
+                y: submarine.y,
+                width: 15,
+                height: 15
+            });
+            
+            playFloatBombSound();
+        }
+        
+        // Move submarines and shoot floatbombs
+        function moveSubmarines() {
+            if (!gameActive) return;
+            
+            const oceanRect = ocean.getBoundingClientRect();
+            const currentTime = Date.now();
+            
+            for (let i = 0; i < submarines.length; i++) {
+                const sub = submarines[i];
+                
+                // Move submarine
+                sub.x += sub.speed * sub.direction;
+                
+                // Bounce off edges
+                if (sub.x <= 0 || sub.x >= oceanRect.width - sub.width) {
+                    sub.direction *= -1;
+                }
+                
+                // Update position
+                sub.element.style.left = `${sub.x}px`;
+                
+                // Update depth indicator
+                const depthPercent = (sub.y / oceanRect.height) * 100;
+                depthMarker.style.top = `${depthPercent}%`;
+                
+                // Shoot floatbombs
+                if (currentTime - sub.lastShot > submarineShootInterval) {
+                    createFloatbomb(sub);
+                    sub.lastShot = currentTime;
+                }
+            }
+            
+            // Move floatbombs
+            for (let i = floatbombs.length - 1; i >= 0; i--) {
+                const bomb = floatbombs[i];
+                bomb.y -= 5; // Floatbombs move up
+                bomb.element.style.top = `${bomb.y}px`;
+                
+                // Check if floatbomb hit the boat
+                checkFloatbombHit(bomb, i);
+                
+                // Remove if out of bounds
+                if (bomb.y < 0) {
+                    bomb.element.remove();
+                    floatbombs.splice(i, 1);
+                }
+            }
+            
+            requestAnimationFrame(moveSubmarines);
+        }
+        
+        // Check if floatbomb hit the patrol boat
+        function checkFloatbombHit(bomb, index) {
+            const boatRect = patrolBoat.getBoundingClientRect();
+            const gameContainerRect = document.querySelector('.game-container').getBoundingClientRect();
+            const boatX = boatRect.left - gameContainerRect.left;
+            const boatY = boatRect.top - gameContainerRect.top;
+            
+            if (bomb.x > boatX && bomb.x < boatX + boatRect.width &&
+                bomb.y > boatY && bomb.y < boatY + boatRect.height) {
+                // Hit the boat
+                hitByFloatbomb(bomb, index);
+            }
+        }
+        
+        // Handle being hit by a floatbomb
+        function hitByFloatbomb(bomb, index) {
+            playHitSound();
+            
+            // Show explosion
+            explosion.style.left = `${bomb.x - 10}px`;
+            explosion.style.top = `${bomb.y - 10}px`;
+            explosion.style.display = 'block';
+            
+            setTimeout(() => {
+                explosion.style.display = 'none';
+            }, 500);
+            
+            // Remove floatbomb
+            bomb.element.remove();
+            floatbombs.splice(index, 1);
+            
+            // Update lives
+            lives--;
+            livesDisplay.textContent = lives;
+            
+            // AI commentary
+            updateAICommentary('hitByFloatbomb');
+            
+            // Check game over
+            if (lives <= 0) {
+                gameOver();
+            }
+        }
+        
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            playLevelCompleteSound();
+            updateAICommentary('levelComplete');
+            
+            levelCompleteScreen.style.display = 'block';
+        }
+        
+        // Next level
+        function nextLevel() {
+            level++;
+            levelDisplay.textContent = level;
+            levelCompleteScreen.style.display = 'none';
+            gameActive = true;
+            createLevel();
+            updateAICommentary('newLevel');
+        }
+        
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.style.display = 'block';
+            updateAICommentary('gameOver');
+        }
+        
+        // Restart game
+        function restartGame() {
+            level = 1;
+            lives = 3;
+            score = 0;
+            boatPosition = 50;
+            gameActive = true;
+            
+            levelDisplay.textContent = level;
+            livesDisplay.textContent = lives;
+            scoreDisplay.textContent = score;
+            patrolBoat.style.left = `${boatPosition}%`;
+            
+            gameOverScreen.style.display = 'none';
+            
+            createLevel();
+            updateAICommentary('start');
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                moveBoat('left');
+            } else if (e.key === 'ArrowRight') {
+                moveBoat('right');
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                dropSinkbomb();
+            }
+        });
+        
+        // Initialize the game
+        initGame();
+        moveSubmarines();
+    </script>
+</body>
+</html>
